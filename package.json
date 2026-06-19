@@ -1,0 +1,16 @@
+{
+  "name": "micrograd-ts",
+  "version": "0.1.0",
+  "description": "A TypeScript port of karpathy/micrograd: a scalar autograd engine and a tiny neural-net library.",
+  "license": "MIT",
+  "scripts": {
+    "test": "ts-node test.ts",
+    "example": "ts-node example.ts",
+    "build": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.0"
+  }
+}
