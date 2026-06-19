@@ -1,15 +1,15 @@
-// A tiny neural-net library on top of the Value engine.
-// Ported from karpathy/micrograd. Names are spelled out (no abbreviations).
+// Value 엔진 위에 올린 작은 신경망 라이브러리예요.
+// karpathy/micrograd 를 옮긴 거고, 이름은 줄임말 없이 풀어 썼어요.
 
 import { Value } from "./engine";
 
-// Which activation function a neuron uses.
-// "relu" and "tanh" squash the output; "linear" means no squashing.
+// 뉴런이 어떤 활성화 함수를 쓰는지.
+// "relu" 와 "tanh" 는 출력을 눌러 담고, "linear" 는 누르지 않고 그대로 둬요.
 export type Activation = "relu" | "tanh" | "linear";
 
-/** A `Module` is anything that has trainable numbers (parameters). */
+/** `Module` 은 학습으로 조정되는 숫자(parameters)를 가진 모든 것이에요. */
 export abstract class Module {
-  /** Reset every parameter's slope to 0 (do this before each backward pass). */
+  /** 모든 parameter 의 기울기를 0 으로 리셋해요 (매 backward 전에 해줘요). */
   zeroGradients(): void {
     for (const parameter of this.parameters()) parameter.gradient = 0;
   }
@@ -17,10 +17,9 @@ export abstract class Module {
 }
 
 /**
- * A `Neuron` takes several inputs, gives each one a weight (how much it matters), adds
- * them up together with a bias (a baseline offset), and finally runs the total through
- * an activation function. The activation is what lets a network bend, not just draw
- * straight lines.
+ * `Neuron`(뉴런)은 입력 여러 개를 받아서, 각 입력에 weight(가중치, 얼마나 중요한지)를 곱하고,
+ * bias(편향, 기본 보정값)와 함께 모두 더한 다음, 그 합을 활성화 함수에 통과시켜요. 활성화 함수가
+ * 바로 신경망이 직선이 아니라 곡선을 배우게 해주는 부분이에요.
  */
 export class Neuron extends Module {
   weights: Value[];
@@ -29,7 +28,7 @@ export class Neuron extends Module {
 
   constructor(numberOfInputs: number, activation: Activation = "relu") {
     super();
-    // Each weight starts as a random number between -1 and 1.
+    // 각 weight 는 -1 과 1 사이의 무작위 숫자로 시작해요.
     this.weights = Array.from(
       { length: numberOfInputs },
       () => new Value(Math.random() * 2 - 1)
@@ -39,15 +38,15 @@ export class Neuron extends Module {
   }
 
   forward(inputs: (number | Value)[]): Value {
-    // Weighted sum: (weight * input) added up, starting from the bias.
+    // 가중합: (weight * input) 을 모두 더하는데, bias 에서 시작해요.
     let weightedSum = this.bias;
     for (let index = 0; index < this.weights.length; index++) {
       weightedSum = weightedSum.add(this.weights[index].multiply(inputs[index]));
     }
-    // Then the activation (the original repo uses ReLU; the lecture uses tanh).
+    // 그다음 활성화 함수 (원본 repo 는 ReLU, 강의는 tanh 를 써요).
     if (this.activation === "relu") return weightedSum.relu();
     if (this.activation === "tanh") return weightedSum.tanh();
-    return weightedSum; // "linear": no activation, return the sum as-is
+    return weightedSum; // "linear": 활성화 없이 합을 그대로 반환
   }
 
   parameters(): Value[] {
@@ -59,7 +58,7 @@ export class Neuron extends Module {
   }
 }
 
-/** A `Layer` is simply several neurons side by side, all reading the same inputs. */
+/** `Layer`(레이어)는 같은 입력을 받는 뉴런 여러 개를 나란히 둔 거예요. */
 export class Layer extends Module {
   neurons: Neuron[];
 
@@ -85,10 +84,9 @@ export class Layer extends Module {
 }
 
 /**
- * A `MultiLayerPerceptron` (often shortened to "MLP") is layers stacked in a row: the
- * output of one layer becomes the input of the next. It is the simplest kind of neural
- * network. Hidden layers use `hiddenActivation`; the last (output) layer is linear,
- * matching the original repo.
+ * `MultiLayerPerceptron`(다층 퍼셉트론, 흔히 "MLP" 라고 줄여 불러요)은 레이어를 한 줄로 쌓은
+ * 거예요. 한 레이어의 출력이 다음 레이어의 입력이 돼요. 가장 기본적인 신경망이에요. 은닉 레이어는
+ * `hiddenActivation` 을 쓰고, 마지막(출력) 레이어는 활성화 없는 linear 예요 (원본 repo 와 동일).
  */
 export class MultiLayerPerceptron extends Module {
   layers: Layer[];
@@ -111,12 +109,12 @@ export class MultiLayerPerceptron extends Module {
   }
 
   forward(inputs: (number | Value)[]): Value | Value[] {
-    // After the first layer everything is a Value, so type the running value as Value[].
+    // 첫 레이어를 지나면 전부 Value 라서, 흐르는 값을 Value[] 로 타입을 좁혀요.
     let currentValues: Value[] = this.layers[0].forward(inputs);
     for (let layerIndex = 1; layerIndex < this.layers.length; layerIndex++) {
       currentValues = this.layers[layerIndex].forward(currentValues);
     }
-    // Return a single Value when the final layer has just one neuron.
+    // 마지막 레이어에 뉴런이 하나뿐이면 Value 하나로 풀어서 반환해요.
     return currentValues.length === 1 ? currentValues[0] : currentValues;
   }
 

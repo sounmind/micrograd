@@ -1,11 +1,11 @@
-// Sanity checks for the autograd engine.
-// Run with: npm test
+// 자동 미분 엔진의 정상 동작 확인 테스트예요.
+// 실행: npm test
 
 import assert from "node:assert";
 import { Value } from "./engine";
 
-// 1) The lecture's manual-backprop example: L = ((a*b) + c) * f
-//    Verified values: L.data = -8, and a.grad=6, b.grad=-4, c.grad=-2, f.grad=4.
+// 1) 강의의 손 역전파 예제: L = ((a*b) + c) * f
+//    검증된 값: L.data = -8, 그리고 a.grad=6, b.grad=-4, c.grad=-2, f.grad=4.
 const a = new Value(2.0);
 const b = new Value(-3.0);
 const c = new Value(10.0);
@@ -15,16 +15,16 @@ const d = e.add(c); //  4
 const L = d.multiply(f); // -8
 L.backward();
 
-assert.strictEqual(L.data, -8, "L.data should be -8");
-assert.strictEqual(a.gradient, 6, "a.gradient should be 6");
-assert.strictEqual(b.gradient, -4, "b.gradient should be -4");
-assert.strictEqual(c.gradient, -2, "c.gradient should be -2");
-assert.strictEqual(f.gradient, 4, "f.gradient should be 4");
-assert.strictEqual(d.gradient, -2, "d.gradient should be -2");
-assert.strictEqual(e.gradient, -2, "e.gradient should be -2");
-console.log("ok: gradients match the lecture's manual backprop");
+assert.strictEqual(L.data, -8, "L.data 는 -8 이어야 함");
+assert.strictEqual(a.gradient, 6, "a.gradient 는 6 이어야 함");
+assert.strictEqual(b.gradient, -4, "b.gradient 는 -4 이어야 함");
+assert.strictEqual(c.gradient, -2, "c.gradient 는 -2 이어야 함");
+assert.strictEqual(f.gradient, 4, "f.gradient 는 4 이어야 함");
+assert.strictEqual(d.gradient, -2, "d.gradient 는 -2 이어야 함");
+assert.strictEqual(e.gradient, -2, "e.gradient 는 -2 이어야 함");
+console.log("ok: 기울기가 강의의 손 역전파 값과 일치");
 
-// 2) Gradient check: analytical tanh gradient vs a numerical estimate.
+// 2) 기울기 검증(gradient check): tanh 의 해석적 기울기 vs 수치적 추정값.
 const x = new Value(0.7);
 const y = x.tanh();
 y.backward();
@@ -33,17 +33,17 @@ const numericalGradient =
   (Math.tanh(0.7 + tinyStep) - Math.tanh(0.7 - tinyStep)) / (2 * tinyStep);
 assert.ok(
   Math.abs(x.gradient - numericalGradient) < 1e-4,
-  `tanh gradient ${x.gradient} should match numerical ${numericalGradient}`
+  `tanh 기울기 ${x.gradient} 는 수치값 ${numericalGradient} 와 일치해야 함`
 );
 console.log(
-  `ok: tanh gradient ${x.gradient.toFixed(6)} matches numerical ${numericalGradient.toFixed(6)}`
+  `ok: tanh 기울기 ${x.gradient.toFixed(6)} 가 수치값 ${numericalGradient.toFixed(6)} 와 일치`
 );
 
-// 3) A reused node must accumulate its gradient (+=, not =): b = a + a -> db/da = 2.
+// 3) 한 노드를 여러 번 쓰면 기울기를 누적(+=)해야 함: b = a + a 면 db/da = 2.
 const node = new Value(3.0);
 const doubled = node.add(node);
 doubled.backward();
-assert.strictEqual(node.gradient, 2, "reused node gradient should accumulate to 2");
-console.log("ok: reused-node gradient accumulates correctly");
+assert.strictEqual(node.gradient, 2, "재사용된 노드의 기울기는 2 로 누적되어야 함");
+console.log("ok: 재사용 노드의 기울기가 올바르게 누적됨");
 
 console.log("All tests passed.");
